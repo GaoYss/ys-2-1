@@ -7,27 +7,27 @@ export function ScheduleBoard({
   courses,
   schedule,
   conflicts,
+  lastResult,
   onGenerate,
   onClear,
 }) {
   const [classId, setClassId] = useState("");
   const [days, setDays] = useState(8);
-  const [lastResult, setLastResult] = useState(null);
 
   async function submit(event) {
     event.preventDefault();
-    const result = await onGenerate({ class_id: classId || undefined, days });
-    setLastResult(result || null);
+    await onGenerate({ class_id: classId || undefined, days });
   }
 
   async function handleClear() {
     if (!confirm("确认清空当前选中班级的课表和冲突记录吗？")) return;
     await onClear({ class_id: classId || undefined });
-    setLastResult(null);
   }
 
-  const conflictCount = conflicts?.length || 0;
-  const scheduleCount = schedule?.length || 0;
+  const totalScheduleCount = schedule?.length || 0;
+  const totalConflictCount = conflicts?.length || 0;
+
+  const hasLastResult = lastResult && lastResult.generated !== undefined;
 
   return (
     <section className="module">
@@ -70,24 +70,27 @@ export function ScheduleBoard({
         </div>
       </form>
 
-      {(conflictCount > 0 || scheduleCount > 0) && (
-        <div className="summary-bar">
-          <div className="summary-item success">
-            <CheckCircle size={20} />
-            <span>
-              <strong>{scheduleCount}</strong> 条已排课
-            </span>
-          </div>
-          <div className={`summary-item ${conflictCount > 0 ? "warning" : ""}`}>
-            <AlertTriangle size={20} />
-            <span>
-              <strong>{conflictCount}</strong> 条冲突跳过
-            </span>
-          </div>
-          <div className="summary-item total">
-            <span>
-              合计 <strong>{scheduleCount + conflictCount}</strong> 条规划
-            </span>
+      {hasLastResult && (
+        <div className="result-panel">
+          <div className="result-panel-title">本次排课结果</div>
+          <div className="summary-bar">
+            <div className="summary-item success">
+              <CheckCircle size={20} />
+              <span>
+                成功排课 <strong>{lastResult.generated}</strong> 条
+              </span>
+            </div>
+            <div className={`summary-item ${lastResult.conflicts > 0 ? "warning" : ""}`}>
+              <AlertTriangle size={20} />
+              <span>
+                冲突跳过 <strong>{lastResult.conflicts}</strong> 条
+              </span>
+            </div>
+            <div className="summary-item total">
+              <span>
+                清空旧课 <strong>{lastResult.cleared}</strong> 条
+              </span>
+            </div>
           </div>
         </div>
       )}
@@ -96,7 +99,7 @@ export function ScheduleBoard({
         <div className="table-panel">
           <SectionHeader
             eyebrow="Conflicts"
-            title={`排课冲突提醒（共 ${conflicts.length} 条已跳过）`}
+            title={`全部冲突记录（共 ${conflicts.length} 条）`}
           />
           <div className="conflict-list">
             {conflicts.map((item, idx) => (
@@ -104,7 +107,7 @@ export function ScheduleBoard({
                 <div className="conflict-header">
                   <AlertTriangle size={18} />
                   <strong>
-                    跳过：{item.class_name} · {item.course_title}
+                    {item.class_name} · {item.course_title}
                   </strong>
                 </div>
                 <div className="conflict-time">
@@ -127,7 +130,7 @@ export function ScheduleBoard({
       )}
 
       <div className="table-panel">
-        <SectionHeader eyebrow="Schedule" title={`课程表（共 ${schedule.length} 条）`} />
+        <SectionHeader eyebrow="Schedule" title={`全部课程表（共 ${schedule.length} 条）`} />
         {schedule.length === 0 ? (
           <div className="empty-state">
             <CalendarPlus size={32} />

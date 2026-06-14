@@ -23,6 +23,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [scheduleConflicts, setScheduleConflicts] = useState([]);
+  const [lastGenerateResult, setLastGenerateResult] = useState(null);
 
   const studentMap = useMemo(() => {
     const map = new Map();
@@ -72,6 +73,12 @@ export default function App() {
   async function handleGenerateSchedule(payload) {
     const result = await api.generateSchedule({ ...payload, clear_first: true });
     setScheduleConflicts(result.conflicts || []);
+    setLastGenerateResult({
+      generated: result.generated?.length || 0,
+      conflicts: result.conflicts?.length || 0,
+      cleared: result.cleared || 0,
+      classId: payload.class_id || null,
+    });
     await refreshAll();
     return result;
   }
@@ -79,6 +86,7 @@ export default function App() {
   async function handleClearSchedule(payload) {
     await api.clearSchedule(payload);
     setScheduleConflicts([]);
+    setLastGenerateResult(null);
     await refreshAll();
   }
 
@@ -149,6 +157,7 @@ export default function App() {
                 courses={courses}
                 schedule={schedule}
                 conflicts={scheduleConflicts}
+                lastResult={lastGenerateResult}
                 onGenerate={handleGenerateSchedule}
                 onClear={handleClearSchedule}
               />

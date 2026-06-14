@@ -130,7 +130,14 @@ def generate_schedule(class_id=None, days=10, clear_first=True):
         if cursor - (date.today() + timedelta(days=1)) > timedelta(days=365):
             break
 
-    store.schedule_conflicts = conflicts
+    if class_id is None:
+        store.schedule_conflicts = conflicts
+    else:
+        store.schedule_conflicts = [
+            item
+            for item in store.schedule_conflicts
+            if item.get("class_id") != int(class_id)
+        ] + conflicts
 
     return {
         "generated": generated,
