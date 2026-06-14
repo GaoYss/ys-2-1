@@ -1,8 +1,8 @@
-import { CalendarPlus } from "lucide-react";
+import { AlertTriangle, CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { SectionHeader } from "../../components/SectionHeader";
 
-export function ScheduleBoard({ classes, courses, schedule, onGenerate }) {
+export function ScheduleBoard({ classes, courses, schedule, conflicts, onGenerate }) {
   const [classId, setClassId] = useState("");
   const [days, setDays] = useState(8);
 
@@ -41,8 +41,35 @@ export function ScheduleBoard({ classes, courses, schedule, onGenerate }) {
         </button>
       </form>
 
+      {conflicts && conflicts.length > 0 && (
+        <div className="table-panel">
+          <SectionHeader eyebrow="Conflicts" title={`排课冲突提醒（共 ${conflicts.length} 条）`} />
+          <div className="conflict-list">
+            {conflicts.map((item, idx) => (
+              <div key={idx} className="conflict-card">
+                <div className="conflict-header">
+                  <AlertTriangle size={18} />
+                  <strong>
+                    跳过「{item.class_name}」· {item.course_title} · {item.date} {item.time}
+                  </strong>
+                </div>
+                <ul className="conflict-reasons">
+                  {item.reasons.map((reason, rIdx) => (
+                    <li key={rIdx}>{reason}</li>
+                  ))}
+                </ul>
+                <div className="conflict-meta">
+                  <small>教师：{item.teacher}</small>
+                  <small>教室：{item.room}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="table-panel">
-        <SectionHeader eyebrow="Schedule" title="课程表" />
+        <SectionHeader eyebrow="Schedule" title={`课程表（共 ${schedule.length} 条）`} />
         <div className="schedule-grid">
           {schedule.map((session) => (
             <article className="schedule-card" key={session.id}>

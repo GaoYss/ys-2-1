@@ -22,6 +22,7 @@ export default function App() {
   const [stats, setStats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [scheduleConflicts, setScheduleConflicts] = useState([]);
 
   const studentMap = useMemo(() => {
     const map = new Map();
@@ -67,7 +68,8 @@ export default function App() {
   }
 
   async function handleGenerateSchedule(payload) {
-    await api.generateSchedule(payload);
+    const result = await api.generateSchedule(payload);
+    setScheduleConflicts(result.conflicts || []);
     await refreshAll();
   }
 
@@ -137,6 +139,7 @@ export default function App() {
                 classes={classes}
                 courses={courses}
                 schedule={schedule}
+                conflicts={scheduleConflicts}
                 onGenerate={handleGenerateSchedule}
               />
             )}

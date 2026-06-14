@@ -313,6 +313,57 @@ td small {
   border-color: #ffb8ae;
 }
 
+.conflict-list {
+  display: grid;
+  gap: 12px;
+}
+
+.conflict-card {
+  background: #fff8e7;
+  border: 1px solid #f0d595;
+  border-left: 4px solid #b45309;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.conflict-header {
+  align-items: center;
+  color: #92400e;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.conflict-header strong {
+  color: #78350f;
+  font-size: 14px;
+}
+
+.conflict-reasons {
+  color: #78350f;
+  margin: 0 0 10px 28px;
+  padding: 0;
+}
+
+.conflict-reasons li {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.conflict-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: 28px;
+}
+
+.conflict-meta small {
+  background: #fef3c7;
+  border-radius: 999px;
+  color: #92400e;
+  padding: 3px 10px;
+}
+
 @media (max-width: 900px) {
   .app-shell,
   .two-column,

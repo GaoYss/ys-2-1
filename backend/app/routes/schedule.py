@@ -15,8 +15,16 @@ def list_schedule():
 @schedule_bp.post("/generate")
 def generate():
     payload = request.get_json() or {}
-    generated = generate_schedule(
+    result = generate_schedule(
         class_id=payload.get("class_id"),
         days=int(payload.get("days", 8)),
     )
-    return jsonify([enrich_session(item) for item in generated]), 201
+    return (
+        jsonify(
+            {
+                "generated": [enrich_session(item) for item in result["generated"]],
+                "conflicts": result["conflicts"],
+            }
+        ),
+        201,
+    )
