@@ -51,13 +51,24 @@ def _check_conflicts(session, teacher_index, room_index):
     return reasons
 
 
-def generate_schedule(class_id=None, days=10):
+def generate_schedule(class_id=None, days=10, clear_first=True):
     classes = store.classes
     if class_id:
         classes = [item for item in classes if item["id"] == int(class_id)]
 
     if not classes:
-        return {"generated": [], "conflicts": []}
+        store.schedule_conflicts = []
+        return {"generated": [], "conflicts": [], "cleared": 0}
+
+    cleared_count = 0
+    if clear_first:
+        if class_id:
+            cleared_count = len(
+                [s for s in store.schedule if s["class_id"] == int(class_id)]
+            )
+        else:
+            cleared_count = len(store.schedule)
+        store.clear_schedule(class_id=class_id)
 
     generated = []
     conflicts = []
@@ -119,7 +130,13 @@ def generate_schedule(class_id=None, days=10):
         if cursor - (date.today() + timedelta(days=1)) > timedelta(days=365):
             break
 
-    return {"generated": generated, "conflicts": conflicts}
+    store.schedule_conflicts = conflicts
+
+    return {
+        "generated": generated,
+        "conflicts": conflicts,
+        "cleared": cleared_count,
+    }
 
 
 def enrich_session(session):

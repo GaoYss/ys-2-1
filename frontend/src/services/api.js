@@ -27,10 +27,16 @@ export const api = {
     }),
   getCourses: () => request("/courses"),
   getSchedule: () => request("/schedule"),
+  getScheduleConflicts: () => request("/schedule/conflicts"),
   generateSchedule: (payload) =>
     request("/schedule/generate", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+  clearSchedule: (payload) =>
+    request("/schedule/clear", {
+      method: "POST",
+      body: JSON.stringify(payload || {}),
     }),
   getAttendance: () => request("/attendance"),
   recordAttendance: (payload) =>

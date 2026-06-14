@@ -36,17 +36,19 @@ export default function App() {
 
   async function refreshAll() {
     setError("");
-    const [classData, courseData, scheduleData, attendanceData, statsData] =
+    const [classData, courseData, scheduleData, conflictData, attendanceData, statsData] =
       await Promise.all([
         api.getClasses(),
         api.getCourses(),
         api.getSchedule(),
+        api.getScheduleConflicts(),
         api.getAttendance(),
         api.getHourStats(),
       ]);
     setClasses(classData);
     setCourses(courseData);
     setSchedule(scheduleData);
+    setScheduleConflicts(conflictData);
     setAttendance(attendanceData);
     setStats(statsData);
   }
@@ -68,8 +70,15 @@ export default function App() {
   }
 
   async function handleGenerateSchedule(payload) {
-    const result = await api.generateSchedule(payload);
+    const result = await api.generateSchedule({ ...payload, clear_first: true });
     setScheduleConflicts(result.conflicts || []);
+    await refreshAll();
+    return result;
+  }
+
+  async function handleClearSchedule(payload) {
+    await api.clearSchedule(payload);
+    setScheduleConflicts([]);
     await refreshAll();
   }
 
@@ -141,6 +150,7 @@ export default function App() {
                 schedule={schedule}
                 conflicts={scheduleConflicts}
                 onGenerate={handleGenerateSchedule}
+                onClear={handleClearSchedule}
               />
             )}
             {activeTab === "attendance" && (

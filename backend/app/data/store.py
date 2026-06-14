@@ -55,10 +55,32 @@ class TrainingStore:
             {"id": 2, "session_id": 1, "student_id": 2, "status": "late"},
             {"id": 3, "session_id": 1, "student_id": 3, "status": "absent"},
         ]
+        self.schedule_conflicts = []
 
     def next_id(self, collection):
         values = getattr(self, collection)
         return max([item["id"] for item in values], default=0) + 1
+
+    def clear_schedule(self, class_id=None):
+        if class_id is None:
+            removed_ids = {item["id"] for item in self.schedule}
+            self.schedule = []
+            self.schedule_conflicts = []
+        else:
+            removed_ids = {
+                item["id"] for item in self.schedule if item["class_id"] == int(class_id)
+            }
+            self.schedule = [
+                item for item in self.schedule if item["class_id"] != int(class_id)
+            ]
+            self.schedule_conflicts = [
+                item
+                for item in self.schedule_conflicts
+                if item.get("class_id") != int(class_id)
+            ]
+        self.attendance = [
+            item for item in self.attendance if item["session_id"] not in removed_ids
+        ]
 
     def snapshot(self):
         return deepcopy(
@@ -67,6 +89,7 @@ class TrainingStore:
                 "courses": self.courses,
                 "schedule": self.schedule,
                 "attendance": self.attendance,
+                "schedule_conflicts": self.schedule_conflicts,
             }
         )
 
